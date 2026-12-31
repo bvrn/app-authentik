@@ -1,0 +1,44 @@
+services:
+  server:
+    environment:
+      AUTHENTIK_EMAIL__HOST: sslout.de
+      AUTHENTIK_EMAIL__PORT: "465"
+      AUTHENTIK_EMAIL__USERNAME: accounts@bvrn.de
+      AUTHENTIK_EMAIL__PASSWORD: ${AUTHENTIK_EMAIL__PASSWORD:?email password required}
+      AUTHENTIK_EMAIL__USE_TLS: "false"
+      AUTHENTIK_EMAIL__USE_SSL: "true"
+      AUTHENTIK_EMAIL__TIMEOUT: "10"
+      AUTHENTIK_EMAIL__FROM: "Accountverwaltung BVRN <accounts@bvrn.de>"
+      VIRTUAL_HOST: "id.bvrn.de,ldap.bvrn.de"
+      LETSENCRYPT_HOST: "id.bvrn.de,ldap.bvrn.de"
+    ports: !override []
+    expose:
+    - 9000
+    networks:
+      proxy:
+      default:
+      prometheus:
+        aliases:
+          - authentik_server
+  worker:
+    environment:
+      AUTHENTIK_EMAIL__HOST: sslout.de
+      AUTHENTIK_EMAIL__PORT: "465"
+      AUTHENTIK_EMAIL__USERNAME: accounts@bvrn.de
+      AUTHENTIK_EMAIL__PASSWORD: ${AUTHENTIK_EMAIL__PASSWORD:?email password required}
+      AUTHENTIK_EMAIL__USE_TLS: "false"
+      AUTHENTIK_EMAIL__USE_SSL: "true"
+      AUTHENTIK_EMAIL__TIMEOUT: "10"
+      AUTHENTIK_EMAIL__FROM: "Accountverwaltung BVRN <accounts@bvrn.de>"
+    networks:
+      default:
+      prometheus:
+        aliases:
+          - authentik_worker
+
+networks:
+  proxy:
+    external: true
+  prometheus:
+    external: true
+
